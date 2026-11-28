@@ -126,3 +126,5 @@ Open **`http://localhost:5500`** in your browser.
 
 * **Sreshna Patra** | Roll No: `2547007`
 * **Abhishek Raj**  | Roll No: `25051469`
+* **Ujjwal Singh**  | Roll No: `24158130`
+* **Vansh Gupta**  | Roll No: `24156108`
