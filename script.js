@@ -182,12 +182,14 @@ function createSectionBlock(title, content) {
     return `<div class="doc-block"><div class="doc-block-header"><span class="doc-block-title">${escapeHTML(title)}</span><div class="doc-block-line"></div></div><div class="doc-block-body">${escapeHTML(content.trim())}</div></div>`;
 }
 
-function createAttendanceBlock(rawAttendance) {
+function createAttendanceBlock(rawAttendance, title = "Present", isAbsent = false) {
     if (!rawAttendance || !rawAttendance.trim()) return "";
     const attendees = rawAttendance.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
     if (attendees.length === 0) return "";
-    const pills = attendees.map(a => `<span class="attendee-pill">${escapeHTML(a)}</span>`).join("");
-    return `<div class="doc-block"><div class="doc-block-header"><span class="doc-block-title">Attendance</span><div class="doc-block-line"></div></div><div class="doc-block-body attendance-body"><div class="attendees-pills-wrap">${pills}</div></div></div>`;
+    const pillClass = isAbsent ? "attendee-pill absent-pill" : "attendee-pill";
+    const bodyClass = isAbsent ? "doc-block-body attendance-body absent-body" : "doc-block-body attendance-body";
+    const pills = attendees.map(a => `<span class="${pillClass}">${escapeHTML(a)}</span>`).join("");
+    return `<div class="doc-block"><div class="doc-block-header"><span class="doc-block-title">${escapeHTML(title)}</span><div class="doc-block-line"></div></div><div class="${bodyClass}"><div class="attendees-pills-wrap">${pills}</div></div></div>`;
 }
 
 function createMetaTable(data) {
@@ -447,16 +449,20 @@ function updateAttendanceState() {
     const totalCount = currentRoster.length;
     attendanceCountPill.textContent = `${presentCount} / ${totalCount} Present`;
 
-    // Rebuild meetingData.attendance with present student names (one per line)
+    // Rebuild meetingData.attendance & absent with present/absent student names (one per line)
     const presentNames = [];
+    const absentNames = [];
     currentRoster.forEach(m => {
         if (presentRolls.has(m.roll)) {
             presentNames.push(m.name);
+        } else {
+            absentNames.push(m.name);
         }
     });
 
     if (meetingData) {
         meetingData.attendance = presentNames.join("\n");
+        meetingData.absent = absentNames.join("\n");
     }
 
     resetAttendanceButtonState();
@@ -795,11 +801,20 @@ async function initFirebaseAuth() {
                 if (me.canGeneral) {
                     const optAll = document.createElement("option");
                     optAll.value = "ALL";
-                    optAll.textContent = "★ General (Whole Society - 9 Domains)";
+                    optAll.textContent = "General Body Meet";
                     domainSelect.appendChild(optAll);
                 }
 
-                me.domains.forEach(d => {
+                const domainsList = Array.isArray(me.domains) ? [...me.domains] : [];
+                const hasLeadership = domainsList.some(d =>
+                    (d.key && d.key.toLowerCase() === "leadership") ||
+                    (d.label && d.label.toLowerCase() === "leadership")
+                );
+                if (!hasLeadership && me.canGeneral) {
+                    domainsList.unshift({ key: "Leadership", label: "Leadership" });
+                }
+
+                domainsList.forEach(d => {
                     const opt = document.createElement("option");
                     opt.value = d.key;
                     opt.textContent = d.label;
@@ -812,7 +827,7 @@ async function initFirebaseAuth() {
                 if (me.canDelegate) {
                     delegationSection.style.display = "block";
                     delegateDomain.innerHTML = "";
-                    me.domains.forEach(d => {
+                    domainsList.forEach(d => {
                         const opt = document.createElement("option");
                         opt.value = d.key;
                         opt.textContent = d.label;
@@ -904,9 +919,12 @@ if (meetingDateField) {
 // ==========================================================================
 function generatePreview() {
     const presentNames = [];
+    const absentNames = [];
     currentRoster.forEach(m => {
         if (presentRolls.has(m.roll)) {
             presentNames.push(m.name);
+        } else {
+            absentNames.push(m.name);
         }
     });
 
@@ -918,6 +936,7 @@ function generatePreview() {
         mode: getValue("meetingMode"),
         venue: getValue("venue"),
         attendance: presentNames.join("\n"),
+        absent: absentNames.join("\n"),
         agenda: getValue("agenda"),
         discussion: getValue("discussion"),
         actionItems: getValue("actionItems"),
@@ -955,14 +974,16 @@ function generatePreview() {
     }
 
     const metaTableHTML = createMetaTable(meetingData);
-    const attendanceBlockHTML = createAttendanceBlock(meetingData.attendance);
+    const presentBlockHTML = createAttendanceBlock(meetingData.attendance, "Present", false);
+    const absentBlockHTML = createAttendanceBlock(meetingData.absent, "Absent", true);
+    const attendanceBlockHTML = `${presentBlockHTML}${absentBlockHTML}`;
     const agendaBlockHTML = createSectionBlock("Agenda", meetingData.agenda);
     const discussionBlockHTML = createSectionBlock("Discussed Points & Outcomes", meetingData.discussion);
     const actionItemsBlockHTML = createSectionBlock("Action Items", meetingData.actionItems);
     const signoffHTML = createSignoffRow(meetingData.preparedBy);
 
     const metaTableHeight = estimateMetaTableHeight(meetingData);
-    const attendanceHeight = estimateAttendanceHeight(meetingData.attendance);
+    const attendanceHeight = estimateAttendanceHeight(meetingData.attendance) + estimateAttendanceHeight(meetingData.absent);
     const agendaHeight = estimateBlockHeight(meetingData.agenda);
     const discussionHeight = estimateBlockHeight(meetingData.discussion);
     const actionItemsHeight = estimateBlockHeight(meetingData.actionItems);
