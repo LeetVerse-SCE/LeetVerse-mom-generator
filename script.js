@@ -541,7 +541,7 @@ if (updateAttendanceBtn) {
             });
 
             // Populate Modal
-            modalScopeSummary.textContent = scope === "ALL" ? "General (Whole Society - 9 Tabs)" : getDomainLabel();
+            modalScopeSummary.textContent = scope === "ALL" ? "General (Whole Society)" : getDomainLabel();
             modalDateSummary.textContent = date;
             modalTypeSummary.textContent = type.toUpperCase();
             modalCountsSummary.textContent = `${presentRolls.size} Present, ${currentRoster.length - presentRolls.size} Absent`;
@@ -827,12 +827,14 @@ async function initFirebaseAuth() {
                 if (me.canDelegate) {
                     delegationSection.style.display = "block";
                     delegateDomain.innerHTML = "";
-                    domainsList.forEach(d => {
-                        const opt = document.createElement("option");
-                        opt.value = d.key;
-                        opt.textContent = d.label;
-                        delegateDomain.appendChild(opt);
-                    });
+                    domainsList
+                        .filter(d => me.role === "executive" || (d.key && d.key.toLowerCase() !== "leadership"))
+                        .forEach(d => {
+                            const opt = document.createElement("option");
+                            opt.value = d.key;
+                            opt.textContent = d.label;
+                            delegateDomain.appendChild(opt);
+                        });
                     loadDelegations();
                 } else {
                     delegationSection.style.display = "none";
@@ -862,7 +864,7 @@ async function initFirebaseAuth() {
             // Clear draft from localStorage on signout
             try {
                 localStorage.removeItem(STORAGE_KEY);
-            } catch (e) {}
+            } catch (e) { }
 
             momForm?.reset();
             currentRoster = [];
@@ -944,14 +946,14 @@ function generatePreview() {
     };
 
     const isEmpty = !meetingData.title &&
-                    !meetingData.domain &&
-                    !meetingData.date &&
-                    !meetingData.time &&
-                    !meetingData.venue &&
-                    !meetingData.attendance &&
-                    !meetingData.agenda &&
-                    !meetingData.discussion &&
-                    !meetingData.actionItems;
+        !meetingData.domain &&
+        !meetingData.date &&
+        !meetingData.time &&
+        !meetingData.venue &&
+        !meetingData.attendance &&
+        !meetingData.agenda &&
+        !meetingData.discussion &&
+        !meetingData.actionItems;
 
     if (isEmpty) {
         previewContent.innerHTML = `
@@ -997,13 +999,13 @@ function generatePreview() {
     const PAGE_OTHER_CAPACITY = 920;
 
     const totalEstimatedHeight = titleBarHeight +
-                                 metaTableHeight +
-                                 attendanceHeight +
-                                 agendaHeight +
-                                 discussionHeight +
-                                 actionItemsHeight +
-                                 signoffHeight +
-                                 footerHeight;
+        metaTableHeight +
+        attendanceHeight +
+        agendaHeight +
+        discussionHeight +
+        actionItemsHeight +
+        signoffHeight +
+        footerHeight;
 
     if (totalEstimatedHeight <= PAGE_1_CAPACITY) {
         previewContent.innerHTML = `
@@ -1098,7 +1100,7 @@ function clearAllFields() {
     if (confirm("Clear all meeting form fields?")) {
         try {
             localStorage.removeItem(STORAGE_KEY);
-        } catch (e) {}
+        } catch (e) { }
 
         momForm.reset();
         presentRolls.clear();
@@ -1151,7 +1153,7 @@ async function ensureJsPDF() {
         try {
             await loadExternalScript(url);
             if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
-        } catch (e) {}
+        } catch (e) { }
     }
     throw new Error("Unable to load jsPDF library.");
 }
@@ -1166,7 +1168,7 @@ async function ensureHtml2Canvas() {
         try {
             await loadExternalScript(url);
             if (window.html2canvas) return window.html2canvas;
-        } catch (e) {}
+        } catch (e) { }
     }
     return null;
 }
