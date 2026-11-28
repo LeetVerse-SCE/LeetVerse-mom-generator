@@ -535,7 +535,7 @@ if (updateAttendanceBtn) {
             });
 
             // Populate Modal
-            modalScopeSummary.textContent = scope === "ALL" ? "General (Whole Society - 9 Tabs)" : getDomainLabel();
+            modalScopeSummary.textContent = scope === "ALL" ? "General (Whole Society)" : getDomainLabel();
             modalDateSummary.textContent = date;
             modalTypeSummary.textContent = type.toUpperCase();
             modalCountsSummary.textContent = `${presentRolls.size} Present, ${currentRoster.length - presentRolls.size} Absent`;
@@ -795,7 +795,7 @@ async function initFirebaseAuth() {
                 if (me.canGeneral) {
                     const optAll = document.createElement("option");
                     optAll.value = "ALL";
-                    optAll.textContent = "★ General (Whole Society - 9 Domains)";
+                    optAll.textContent = "★ General (Whole Society - All Domains)";
                     domainSelect.appendChild(optAll);
                 }
 
@@ -812,12 +812,14 @@ async function initFirebaseAuth() {
                 if (me.canDelegate) {
                     delegationSection.style.display = "block";
                     delegateDomain.innerHTML = "";
-                    me.domains.forEach(d => {
-                        const opt = document.createElement("option");
-                        opt.value = d.key;
-                        opt.textContent = d.label;
-                        delegateDomain.appendChild(opt);
-                    });
+                    me.domains
+                        .filter(d => me.role === "executive" || d.key !== "leadership")
+                        .forEach(d => {
+                            const opt = document.createElement("option");
+                            opt.value = d.key;
+                            opt.textContent = d.label;
+                            delegateDomain.appendChild(opt);
+                        });
                     loadDelegations();
                 } else {
                     delegationSection.style.display = "none";
