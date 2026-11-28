@@ -759,6 +759,10 @@ body {
     padding: 0;
 }
 
+.doc-block-body.attendance-body.absent-body {
+    border-left-color: #ef4444;
+}
+
 .attendee-pill {
     background: var(--emerald-soft);
     border: 1px solid var(--border-card);
@@ -768,6 +772,12 @@ body {
     font-size: 11px;
     font-weight: 500;
     line-height: 1.4;
+}
+
+.attendee-pill.absent-pill {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
 }
 
 .muted-text {
@@ -1179,6 +1189,10 @@ body {
         gap: 5px !important;
     }
 
+    .doc-block-body.attendance-body.absent-body {
+        border-left-color: #ef4444 !important;
+    }
+
     .attendee-pill {
         background: #ecfdf5 !important;
         border: 1px solid #d1fae5 !important;
@@ -1187,6 +1201,12 @@ body {
         border-radius: 4px !important;
         font-size: 10.5px !important;
         font-weight: 600 !important;
+    }
+
+    .attendee-pill.absent-pill {
+        background: #fef2f2 !important;
+        border: 1px solid #fecaca !important;
+        color: #991b1b !important;
     }
 
     /* Sign-off Row */
